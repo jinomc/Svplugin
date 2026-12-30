@@ -12,9 +12,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: current
-      - run: gradle build
+      - name: Build
+        run: |
+          if [ -f SvPlugin.zip ]; then unzip -o SvPlugin.zip; fi
+          f=$(find . -name settings.gradle.kts | head -n 1)
+          if [ -z "$f" ]; then echo "Thieu settings.gradle.kts"; ls -R; exit 1; fi
+          cd "$(dirname "$f")"
+          gradle build
       - uses: actions/upload-artifact@v4
         with:
           name: SvPlugin
-          path: build/libs/*.jar
-
+          path: "**/build/libs/*.jar"
